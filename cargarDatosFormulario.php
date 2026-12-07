@@ -1571,6 +1571,19 @@ public static function obtenerCantAvisosActivos($anunciante, $con){
     $row = mysqli_fetch_array($resulSelect);
     return $row['cantidad'];
 }
+public static function obtenerAnunciantesOnline($con){
+    $select = "SELECT count(*) cantidad FROM anunciantes_online WHERE ultima_actividad >= NOW() - INTERVAL 10 MINUTE";
+    $resulSelect = mysqli_query($con, $select);
+    $row = mysqli_fetch_array($resulSelect);
+    return $row['cantidad'];
+}
+public static function ingresoAnunciantesOnline($anunciante, $con){
+    $ingreso = "INSERT INTO anunciantes_online (id_anunciante, ultima_actividad) VALUES (".$anunciante.", NOW()) ON DUPLICATE KEY UPDATE
+    ultima_actividad = NOW()";
+    $resulSelect = mysqli_query($con, $ingreso);
+    $row = mysqli_fetch_array($resulSelect);
+    return  $resulSelect;
+}
     
 public static function obtenerEstadoAviso($con, $nroanuncio){
     $select = "select estado from datosbusquedasformulario where nroanuncio = $nroanuncio";

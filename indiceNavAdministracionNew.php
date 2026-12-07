@@ -1,6 +1,7 @@
 <?php
     session_start();
     require_once("conexion.php");
+    require_once("cargardatosformulario.php");
 
     if (!isset( $_SESSION['anunciante'] )){
         header("Location: " . "accesoDenegado.html"); 
@@ -57,6 +58,9 @@
     <div class="topbar-utils">
       <form action="procesarVistaPreviaAnuncio.php" method="post" target="_blank">
           <div class="ref-row">
+            <div class="col col-12" style="padding-bottom: 3px; padding-left: 0px">
+                <span>Anunciantes On-Line: <?php echo Funciones::obtenerAnunciantesOnline($con);?></span>
+            </div>
             <span class="ref-label" data-trad="Consultar anuncio por referencia"></span>
             <div class="ref-search">
               <span class="lupa">🔍</span>
