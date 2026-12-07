@@ -11,6 +11,7 @@ require_once("../cargarDatosFormulario.php");
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <link rel="stylesheet" href="css/fuentes.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/4.0.0/jquery.min.js"></script>
 
 <script>
 document.addEventListener('click', function (e) {
@@ -28,6 +29,18 @@ document.addEventListener('click', function (e) {
 /* Connect To Database*/
 //require_once ("../conexion.php");
 //require_once("../cargarDatosFormulario.php");
+$estadoAnunciante = Funciones::estadoAnunciante($_SESSION['anunciante'], $con);
+if (!$estadoAnunciante) {
+/*
+    $select = "SELECT * FROM datosbusquedasformulario WHERE nroanunciante = '" . $_SESSION['anunciante'] . "' AND cod_pais = " . 
+    $_SESSION['codPais'] . " AND estado = 1";
+    $query = mysqli_query($con, $select);
+	while($row = mysqli_fetch_array($query)){
+        funciones::borraLogicaAviso($con, $row['nroanuncio']);
+    }
+*/
+    exit();
+}
 
 $action = (isset($_REQUEST['action'])&& $_REQUEST['action'] !=NULL)?$_REQUEST['action']:'';
 if($action == 'ajax'){

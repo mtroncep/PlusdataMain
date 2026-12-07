@@ -38,7 +38,7 @@
 
         <div class="regisFrm">
             <form action="userAccount.php" method="POST">
-                <input type="email" name="email" placeholder="E-Mail" required="">
+                <input type="email" name="email" id="email" placeholder="E-Mail" required="">
                 <div class="send-button">
                     <input type="submit" name="forgotSubmit" data-trad="Continúe" value="Continúe">
                 </div>

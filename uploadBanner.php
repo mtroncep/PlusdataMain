@@ -17,6 +17,7 @@
     const VALOR_LIMITE = 1848576.;
 
     
+    error_log("1.- Nombre: ".$imagenEntrada);
     error_log("2.- Peso en Bytes: ".$pesoBytes);
     error_log("3.- Peso en Mb: ".$pesoMBytes);
     error_log("4.- Tipo variable: ".gettype($pesoMBytes));
@@ -30,16 +31,50 @@
         error_log("#### Imagen a subir, tiene el tamaño correcto ####");
     }
 
+    $tipoImagen = exif_imagetype($_FILES["file"]["tmp_name"]);
+
     move_uploaded_file($_FILES["file"]["tmp_name"], "banners/".$_SESSION['codPais'].$_SESSION['anunciante']."_1_".$_FILES['file']['name']);
 
 	$imagen = "banners/".$_SESSION['codPais'].$_SESSION['anunciante']."_1_".$_FILES['file']['name'];
     $imagenSC = $_SESSION['codPais'].$_SESSION['anunciante']."_1_".$_FILES['file']['name'];
 	$imagenNueva = "banners/".$_SESSION['codPais'].$_SESSION['anunciante']."_1_".$_FILES['file']['name']; //Nueva imagen
-	$nAncho = 340; //Nuevo ancho
+
+//    $tipoImagen = exif_imagetype($imagenNueva);
+//    $tipoImagen = exif_imagetype($_FILES["file"]["tmp_name"]);
+
+    if (
+        $tipoImagen != IMAGETYPE_JPEG &&
+        $tipoImagen != IMAGETYPE_PNG &&
+        $tipoImagen != IMAGETYPE_WEBP
+    ){
+        error_log("Formato de imagen no permitido");
+        return;
+    }
+
+    $nAncho = 340; //Nuevo ancho
 	$nAlto = 75;  //Nuevo alto
 	//Creamos una nueva imagen a partir del fichero inicial
 	
-	$imagen = imagecreatefromjpeg($imagen);
+//	$imagen = imagecreatefromjpeg($imagen);
+    switch ($tipoImagen) {
+
+        case IMAGETYPE_JPEG:
+            $imagen = imagecreatefromjpeg($imagen);
+            break;
+
+        case IMAGETYPE_PNG:
+            $imagen = imagecreatefrompng($imagen);
+            break;
+
+        case IMAGETYPE_WEBP:
+            $imagen = imagecreatefromwebp($imagen);
+            break;
+
+        default:
+            error_log("Formato de imagen no soportado");
+            return;
+    }
+
 	//Obtenemos el tamaño 
 	$x = imagesx($imagen);
 	$y = imagesy($imagen);
@@ -56,10 +91,59 @@
 
 	// Crear una nueva imagen, copia y cambia el tamaño de la imagen
 	$img = imagecreatetruecolor($nAncho, $nAlto);
-	imagecopyresampled($img, $imagen, 0, 0, 0, 0, floor($nAncho), floor($nAlto), $x, $y);
+
+    if (
+        $tipoImagen == IMAGETYPE_PNG ||
+        $tipoImagen == IMAGETYPE_WEBP
+    ){
+
+        imagealphablending($img, false);
+
+        $transparent = imagecolorallocatealpha(
+            $img,
+            255,
+            255,
+            255,
+            127
+        );
+
+        imagefilledrectangle(
+            $img,
+            0,
+            0,
+            $nAncho,
+            $nAlto,
+            $transparent
+        );
+
+        imagesavealpha($img, true);
+    }
+
+    imagecopyresampled($img, $imagen, 0, 0, 0, 0, floor($nAncho), floor($nAlto), $x, $y);
 	
 	//Creamos el archivo jpg
-	imagejpeg($img, $imagenNueva);
+//	imagejpeg($img, $imagenNueva);
+
+    switch ($tipoImagen) {
+
+        case IMAGETYPE_JPEG:
+            imagejpeg($img, $imagenNueva, 90);
+            break;
+
+        case IMAGETYPE_PNG:
+            imagepng($img, $imagenNueva);
+            break;
+
+        case IMAGETYPE_WEBP:
+
+            if (function_exists('imagewebp')) {
+                imagewebp($img, $imagenNueva, 85);
+            } else {
+                imagejpeg($img, $imagenNueva, 90);
+            }
+
+            break;
+    }
 
 // Cargar imagen a base de datos
     $pais = $_SESSION['codPais'];

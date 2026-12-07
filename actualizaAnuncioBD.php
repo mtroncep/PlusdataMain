@@ -284,7 +284,7 @@ function buscarAnuncios($POST, $con){
                         break;
                     }
                 }
-                $select = "select * from datosbusquedasformulario where estado=1 and cp='".$cp."' order by nroanuncio";
+                $select = "select * from datosbusquedasformulario where cod_pais=".$_SESSION['codPais']." and estado=1 and cp='".$cp."' order by nroanuncio";
 //                echo "Select 2: ".$select."<br>";
             }
         }
@@ -369,7 +369,7 @@ function buscarAnuncios($POST, $con){
                 }
             }
         }
-        $select = "select * from datosbusquedasformulario where estado = 1 and ".$campo." = ".$valorCampo." order by nroanuncio";
+        $select = "select * from datosbusquedasformulario where cod_pais=".$_SESSION['codPais']." and estado = 1 and ".$campo." = ".$valorCampo." order by nroanuncio";
 //        echo "Select 3: ".$select."<br>";
     }
     }

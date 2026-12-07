@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<?php
+    session_start();
+?>
 <script type="text/javascript">
     function ShowSelLOC()
     {
@@ -39,7 +42,7 @@
             co.COD_COMARCA = m.COD_COMARCA AND
             p.COD_PROVINCIA = co.COD_PROVINCIA AND
             r.COD_REGION = p.COD_REGION AND
-            pa.COD_NUM = r.COD_PAIS AND (";
+            pa.COD_NUM = r.COD_PAIS AND pa.COD_NUM = '".$_SESSION['codPais']."' AND (";
 
         $or = "";
         while ($row = mysqli_fetch_array($locDescrip)){
@@ -48,7 +51,7 @@
         }
         $buscarCP .= ") group by l.COD_LOCALIDAD,l.DESCRIPCION,m.COD_MUNICIPIO,m.DESCRIPCION,co.COD_COMARCA,co.DESCRIPCION,p.COD_PROVINCIA,p.DESCRIPCION,r.COD_REGION,r.DESCRIPCION,pa.COD_NUM,pa.DESCRIPCION 
         order by l.COD_LOCALIDAD";
-
+//        error_log("BUSCAR CP: ".$buscarCP,0);
         $caminoCP = mysqli_query($con, $buscarCP);
         
         $urlIndexCP = "indexCP.php?";
@@ -108,7 +111,7 @@ function procesarLocalidades($con, $locBuscar){
         co.COD_COMARCA = m.COD_COMARCA AND
         p.COD_PROVINCIA = co.COD_PROVINCIA AND
         r.COD_REGION = p.COD_REGION AND
-        pa.COD_NUM = r.COD_PAIS AND
+        pa.COD_NUM = r.COD_PAIS AND pa.COD_NUM = '".$_SESSION['codPais']."' AND 
         l.DESCRIPCION like '$locBuscar'
     group by l.COD_LOCALIDAD,l.DESCRIPCION,m.COD_MUNICIPIO,m.DESCRIPCION,co.COD_COMARCA,co.DESCRIPCION,p.COD_PROVINCIA,p.DESCRIPCION,r.COD_REGION,r.DESCRIPCION,pa.COD_NUM,pa.DESCRIPCION 
     order by l.COD_LOCALIDAD

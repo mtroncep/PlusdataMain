@@ -104,8 +104,9 @@
     <div class="row" style="font-style: italic; font-size: 13px; margin-top: 0; color: black">
         <div id="content" class="col-lg-4">
             <form class="dropzone" id="myDrop" action="uploadBanner.php" method="post">
-                <div class="dz-default dz-message" name="file" ><span>Haz CLIC aquí (o suelta el archivo) para subir o cambiar tu banner</span></div>
-                <div class="dz-default dz-message" name="texto"><span>Formato JPG o PNG – Pixeles: 340x100</span></div>
+                <div class="dz-default dz-message" name="file" ><span>Haz CLIC aquí (o suelta el archivo) para subir o cambiar tu banner</span>
+                </div>
+                <div class="dz-default dz-message" name="texto"><span>Formato JPG, PNG o WEBP <br> Pixcels: 340x100</span></div>
             </form>
         </div>
     </div>

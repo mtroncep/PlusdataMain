@@ -1,4 +1,7 @@
 <?php
+	session_start();
+	require_once ("conexion.php");
+	require_once("cargarDatosFormulario.php");
 	if (empty($_REQUEST['delete_id'])){
 		$errors[] = "Id vacío.";
 	} elseif (!empty($_REQUEST['delete_id']))
@@ -10,7 +13,7 @@
     $cod_localidad=$_REQUEST['cod_localidad'];
 	// DELETE FROM  database
     $sql = "DELETE FROM codigospostales WHERE cp='$id_cp' and cod_localidad='$cod_localidad'";
-	$sqlVerEnPublic="SELECT * FROM `datosformulario` WHERE campo = 'valor_checkbox_09_32' and valor = '$id_cp'";
+	$sqlVerEnPublic="SELECT * FROM datosbusquedasformulario WHERE cod_pais = '".$_SESSION['codPais']."' and cp = '$id_cp'";
 	$queryVer = mysqli_query($con,$sqlVerEnPublic);
 	$numrows=mysqli_num_rows($queryVer);
     if ( $numrows > 0){

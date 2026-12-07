@@ -11,21 +11,14 @@ echo "<br>";
 return;
 */
 
-$deleteFicha = "DELETE FROM fichas WHERE idficha=".$_SESSION["idFicha"];
-$resDelete=Funciones::actualizarFichaBD($deleteFicha,"N",$con);
-
+//$deleteFicha = "DELETE FROM fichas WHERE idficha=".$_SESSION["idFicha"];
+//$resDelete=Funciones::actualizarFichaBD($deleteFicha,"N",$con);
+/*
 $coma="";
 $insertInto = "INSERT INTO fichas (";
 $values = " VALUES (";
-
-$anunciante="";
-if (isset($_SESSION['anunciante'])){
-	$anunciante=$_SESSION['anunciante'];
-}
-
-$infonoticias = isset($_POST['infonoticias']) ? 1 : 0;
-$_POST['infonoticias'] = $infonoticias;
-
+*/
+/*
 foreach($_POST as $campo => $valor){
 	$insertInto .= $coma.$campo;
 	$values .= $coma."'".$valor."'";
@@ -34,17 +27,41 @@ foreach($_POST as $campo => $valor){
 $insertInto .= ")";
 $values .= ")";
 $insert=$insertInto . $values;
-//echo ("INSERT: ".$insert."<br>");
+//echo ("INSERT FICHAS: ".$insert."<br>");
 //return;
+//error_log(print_r($_POST, true), 0);
 //error_log("INSERT FICHA: ".$insert);
+// UPDATE  
+
+//$resultado=Funciones::actualizarFichaBD($insert,"N",$con);
+*/
+$anunciante="";
+if (isset($_SESSION['anunciante'])){
+	$anunciante=$_SESSION['anunciante'];
+}
+
+$infonoticias = isset($_POST['infonoticias']) ? 1 : 0;
+$_POST['infonoticias'] = $infonoticias;
+
+$comaUPD="";
+$updateUPD = "UPDATE fichas SET ";
+$whereUPD = " WHERE idficha=".$_SESSION["idFicha"];
+
+foreach($_POST as $campo => $valor){
+	$updateUPD .= $comaUPD.$campo;
+	$updateUPD.=" = '".$valor."'";
+	$comaUPD=",";
+}
+$updateUPD .= " ";
+$update=$updateUPD . $whereUPD;
 error_log(print_r($_POST, true), 0);
-$resultado=Funciones::actualizarFichaBD($insert,"N",$con);
-//return;
-//echo ("Resultado insert: ".$resultado."<br>");
+error_log("UPDATE FICHA: ".$update, 0);
+
+$resultadoUPD=Funciones::actualizarFichaBD($update,"N",$con);
+
 if (isset($_SESSION['clientetipoQ']) && $_SESSION['clientetipoQ'] === 'Q'){
     $_SESSION['clientetipo'] = 'Q';
 }
-
 
 if (!empty($anunciante)){
 	$actualizarFicha = mysqli_query($con, "UPDATE fichas SET anunciante=".$_SESSION['anunciante'].", tipoficha = 2, 

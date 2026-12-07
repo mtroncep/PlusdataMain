@@ -76,7 +76,7 @@ if($action == 'ajax'){
 										 	cod_descripcion=<?php echo $cod_descripcion?>"
 								   data-target="#" class="edit" data-code='<?php echo $cp_code;?>' data-name="<?php echo 'Contenido CP'?>" data-id="<?php echo $cp_id; ?>"><i class="material-icons" data-toggle="tooltip" title="Editar" >edit</i></a>
 
-								<a href="borrarCP.php?delete_id=<?php echo $cp_code?>&cod_localidad=<?php echo $cod_localidad?>" class="delete" data-toggle="modal">
+								<a href="borrarCP.php?delete_id=<?php echo $cp_code?>&cod_localidad=<?php echo $cod_localidad?>" class="delete">
 								<i class="material-icons" data-toggle="tooltip" title="Eliminar">delete</i></a>
 
                     		</td>

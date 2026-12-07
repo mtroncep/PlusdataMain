@@ -824,7 +824,7 @@ function preValidacion() {
         && /[0-9]/.test(clave)
         && /[^A-Za-z0-9]/.test(clave);
 
-    $("#btnRegistro").prop("disabled", !passwordValida);
+    $("#btnRegistro").prop("enabled", !passwordValida);
     
     if (!window.terminosLeidos) {
         alert("Por favor, leer los terminos y condiciones.");

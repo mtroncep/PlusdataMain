@@ -5,6 +5,14 @@ unset($_SESSION['cp']);
 unset($_SESSION['datos']);
 unset($_SESSION['operacionCP']);
 
+if (!isset($_SESSION['codPais'])){
+    echo '<script type="text/javascript">alert("Falta seleccionar el paí­s")</script>';
+    $_SESSION['anuncioSelSinPais'] = "indexCP.php";
+    return;
+}
+
+$paisSel = $_SESSION['codPais'] ?? '';
+
 $hayRequest = false;
 if (isset($_REQUEST['cod_localidad'])){
 	

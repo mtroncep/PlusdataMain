@@ -150,15 +150,7 @@ if (isset($_SESSION['clienteTipoQ']) && $_SESSION['clienteTipoQ'] === 'Q'){
                     }
                 }
             }
-            
-            function obtenerPais() {
-                var paisConexion = '<?php echo (Funciones::obtenerLocalizacion()) ?>';
-                console.log('País de conexion: '+paisConexion);
-                document.getElementById('paispartic').value = paisConexion;
-            }
-
-            obtenerPais();
-
+ 
         function volverAInicio(){
               window.location.replace('<?php echo $_SESSION['menuinicio'] ?>');
             }
@@ -168,6 +160,13 @@ if (isset($_SESSION['clienteTipoQ']) && $_SESSION['clienteTipoQ'] === 'Q'){
 </script>
     
 <style>
+    /* Estilo que marca el campo en rojo */
+    .campo-error {
+      border: 2px solid #e63946;
+      background-color: #ffe5e5;
+      outline: none;
+    }
+
   .frame {
     width: 1478px;
     height: 672 px;
@@ -329,7 +328,7 @@ if (isset($_SESSION['clienteTipoQ']) && $_SESSION['clienteTipoQ'] === 'Q'){
             </li>
         </ul>
         <br>
-        <form class="row needs-validation" id="formulario" method="POST" action="modificarFichaBD.php" onSubmit="return habilitarClienteTipo()"  novalidate>
+        <form class="needs-validation" id="formulario" method="POST" action="modificarFichaBD.php" onSubmit="return habilitarClienteTipo()"  novalidate>
             <div class="tab-content">
                 <div class="tab-pane show active" id="home" role="tabpanel" aria-labelledby="home-tab">
                     <br>
@@ -445,71 +444,70 @@ if (isset($_SESSION['clienteTipoQ']) && $_SESSION['clienteTipoQ'] === 'Q'){
                     </div>
 
                     <br>
+                    <?php if($row['clientetipo'] == "R" || $row['clientetipo'] == "Q") { ?>
                     <h5 data-trad="DATOS FACTURACIÓN">DATOS FACTURACIÓN</h5>
                     <div class="form-group">
+                        <?php 
+                        if ($row['clientetipo'] == "R" || $row['clientetipo'] == "Q"){ ?>
+                        <div class="row mb-3">
+                            <label for="nombrefacturacion" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Nombre facturación">Nombre facturación</label>
+                            <div class="col-sm-3">
+                                <input class="form-control" id="nombrefacturacion" name="nombrefacturacion" value="<?php echo $row['nombrefacturacion']?>" required>
+                                <div class="invalid-feedback">
+                                    Campo obligatorio.
+                                </div>
+                            </div>
+                        </div>
+                        <?php } ?>
                         <div class="row mb-3">
                             <label for="calleynro" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Calle y número">Calle y número</label>
                             <div class="col-sm-3">
                                 <input class="form-control form-control-sm" id="calleynro" name="calleynumeropartic" value="<?php echo $row['calleynumeropartic']?>" required>
+                                <div class="invalid-feedback">
+                                    Campo obligatorio.
+                                </div>
                             </div>
                         </div>
                         <div class="row mb-3">
                             <label for="codigopostalpartic" class="col-sm-2 col-form-label col-form-label-sm " data-trad="Código postal y localidad">Código postal y localidad</label>
                             <div class="col-sm-3">
                                 <input class="form-control form-control-sm" id="codigopostalpartic" name="codigopostalpartic" value="<?php echo $row['codigopostalpartic']?>" required >
+                                <div class="invalid-feedback">
+                                    Campo obligatorio.
+                                </div>
                             </div>
                         </div>
                         <div class="row mb-3">
                             <label for="provinciapartic" class="col-sm-2 col-form-label col-form-label-sm" data-trad"Provincia">Provincia</label>
                             <div class="col-sm-3">
-                                <input class="form-control form-control-sm" id="provinciapartic" name="provinciapartic" value="<?php echo $row['provinciapartic']?>" >
+                                <input class="form-control form-control-sm" id="provinciapartic" name="provinciapartic" value="<?php echo $row['provinciapartic']?>" required > 
+                                <div class="invalid-feedback">
+                                    Campo obligatorio.
+                                </div>
                             </div>
                         </div>
-<!--
-                        <div class="row mb-3">
-                            <label for="regionpartic" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Libre">Libre</label>
-                            <div class="col-sm-3">
-                                <input class="form-control form-control-sm" id="regionpartic" name="regionpartic" value="" readonly>
-                            </div>
-                        </div>
--->
+
                         <div class="row mb-3">
                             <label for="paispartic" class="col-sm-2 col-form-label col-form-label-sm" data-trad="País de Residencia">País de Residencia</label>
                             <div class="col-sm-3">
                                 <input class="form-control form-control-sm" id="paispartic" name="paispartic" value="<?php echo $row['paispartic']?>" required >
+                                <div class="invalid-feedback">
+                                    Campo obligatorio.
+                                </div>
                             </div>
                         </div>
                         <div class="row">
-                            <label for="identificacionfiscalpartic" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Número Indentificación Fiscal">Número DE Identificación Fiscal</label>
+                            <label for="identificacionfiscalpartic" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Número Indentificación Fiscal">Número De Identificación Fiscal</label>
                             <div class="col-sm-3">
                                 <input type="text" class="form-control form-control-sm" id="identificacionfiscalpartic" name="identificacionfiscalpartic" 
                                 value="<?php echo $row['identificacionfiscalpartic']?>" required >
+                                <div class="invalid-feedback">
+                                    Campo obligatorio.
+                                </div>
                             </div>
                         </div>
-<!--
-                        <div class="row">
-                            <div class="col-xs-12 col-sm-5">
-                                <div class="form-group mb-7">
-                                    <label for="tipoDOC" class="col-sm-12 col-form-label col-form-label-sm" data-trad="Tipo/Nro. Documento">Tipo/Nro. Documento</label>
-                                    <div class="input-group col-sm-6">
-                                        <div class="col col-sm-5">
-                                            <select class="form-select form-select-sm" aria-label="Default select example" id="tipoDOC" name="tipodoc">
-                                                <option selected value="<?php echo $row['tipodoc']?>"><?php echo $row['tipodoc']?></option>
-                                                <option value="DNI">DNI</option>
-                                                <option value="PASAPORTE" data-trad="PASAPORTE">PASAPORTE</option>
-                                                <option value="OTRO" data-trad="OTRO">OTRO</option>
-                                            </select> 	
-                                        </div>
-                                        <div class="col">
-                                            <input name="nrodocumentopartic" id="nrodocumentopartic" class="form-control form-control-sm mb-3" value="<?php echo $row['nrodocumentopartic']?>">
-                                        </div>
-                                    </div>
-                                </div>    
-                            </div>	
-                        </div>
                     </div>
--->
-                    </div>
+                    <?php } ?>
                     <br>
                     <h5 data-trad="TELEFONOS">TELEFONOS</h5>
                     <div class="form-group">
@@ -629,74 +627,6 @@ if (isset($_SESSION['clienteTipoQ']) && $_SESSION['clienteTipoQ'] === 'Q'){
                                    value="<?php echo $row['contactoemail']?>">
                         </div>
                     </div>
-<!--
-                    <br>
-                    <h5 data-trad="DATOS FACTURACIÓN">DATOS FACTURACIÓN</h5>
-                    <div class="form-group">
-                        <div class="form-check col-sm-6">
-                            <label class="col-sm-3" for="radfacturacion" data-trad="Mismos datos">Mismos datos</label>
-                            <input class="col-sm-3" type="radio" name="radfacturacion" id="radfacturacionpart" value="1"
-								   	<?php
-//										if (isset($row['radfacturacion']) && $row['radfacturacion'] == "1"){
-										if ($radfacturacion == "1"){
-											echo " checked";
-										} else {
-											echo " ";
-										}
-									?>>
-                        </div>
-                        <div class="form-check col-sm-6">
-                            <label class="col-sm-3" for="radfacturacion" data-trad="Cambiar datos">Cambiar datos</label>
-                            <input class="col-sm-3" type="radio" name="radfacturacion" id="radfacturacionprof" value="2"
-								   	<?php
-										if ($radfacturacion == "2"){
-											echo " checked";
-										} else {
-											echo " ";
-										}
-									?>>
-                        </div>
-                        <br>
-                        <div class="row mb-3">
-                            <label for="nombreotro" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Nombre o Razón Social">Nombre o Razón Social</label>
-                            <div class="col-sm-3">
-                                <input class="form-control form-control-sm" id="nombreotro" name="nombreotro" value="<?php echo $row['nombreotro']?>" required>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <label for="calleynrootro" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Calle y número">Calle y número</label>
-                            <div class="col-sm-3">
-                                <input class="form-control form-control-sm" id="calleynrootro" name="calleynrootro" value="<?php echo $row['calleynrootro']?>" required>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <label for="codigopostalotro" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Código postal y localidad">Código postal y localidad</label>
-                            <div class="col-sm-3">
-                                <input class="form-control form-control-sm" id="codigopostalotro" name="codigopostalotro" value="<?php echo $row['codigopostalotro']?>" required>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <label for="provinciaotro" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Provincia">Provincia</label>
-                            <div class="col-sm-3">
-                                <input class="form-control form-control-sm" id="provinciaotro" name="provinciaotro" value="<?php echo $row['provinciaotro']?>" required>
-                            </div>
-                        </div>
-                        <div class="row mb-3">
-                            <label for="paisotro" class="col-sm-2 col-form-label col-form-label-sm" data-trad="País">País</label>
-                            <div class="col-sm-3">
-                                <input class="form-control form-control-sm" id="paisotro" name="paisotro" value="<?php echo $row['paisotro']?>" required>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <label for="identificacionfiscalpartic" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Número Indentificación Fiscal">Número Indentificación Fiscal</label>
-                            <div class="col-sm-3">
-                                <input type="text" class="form-control form-control-sm" id="identificacionfiscalpartic" name="identificacionfiscalpartic" 
-                                value="<?php echo $row['identificacionfiscalpartic']?>" required >
-                            </div>
-                        </div>
-
-                    </div>
--->
                     <?php if (!$esRegisto && $_SESSION['clientetipo'] <> "P" && $_SESSION['clientetipo'] <> "Q") { ?>
                     <br>
                     <h5 data-trad="BANNER">BANNER</h5>
@@ -711,150 +641,17 @@ if (isset($_SESSION['clienteTipoQ']) && $_SESSION['clienteTipoQ'] === 'Q'){
                                 <iframe id="panelCargaIMG" name="panelCargaIMG" scrolling="yes"
                                         class="iframe-borde mb-5"
                                         style="width: 100%; min-height: 260px; border: 0 solid #ccc;"
-                                        src="indexBanners.php"></iframe>
+                                        src="indexBanners.php">
+                                    </iframe>
                             </section>
                         </div>
                     </div>                    
                     <?php } ?>
                 </div>
-<!--
-
-			    <div class="tab-pane" id="datos3" role="tabpanel" aria-labelledby="datos3-tab">
-						<div class="row">
-                            <div class="col-sm-2">
-                                <button type="submit" class="btn btn-warning" data-trad="Guardar Datos">Guardar Datos</button>
-                            </div>
-                        </div>
-                    <br>
-                    <h5 data-trad="IDIOMAS QUE ATIENDE">IDIOMAS QUE ATIENDE</h5>
-                    <div class="row form-control">
-                        <div class="col-sm-9">
-                            <img src="./imagenes/bandera_españa.png" class="img-thumbnail" width="40" id="fotoespana">   
-                            <label for="fotoespana" class="col-sm-1 col-form-label col-form-label-sm">ESPAÑOL</label>
-                            <input class="form-check-input col-sm-1 col-form-label col-form-label-sm" type="checkbox" value="1" id="checkespanol" name="checkespanol" <?php //if (isset($row['checkespanol']) && $row['checkespanol'] == '1') {
-													//echo " checked";
-											//	} ?>>
-
-                            <img src="./imagenes/bandera_catala.png" class="img-thumbnail" width="40" id="fotocatala">                
-                            <label for="fotocatala" class="col-sm-1 col-form-label col-form-label-sm">CATALÁ</label>
-                            <input class="form-check-input col-sm-1 col-form-label col-form-label-sm" type="checkbox" value="1" id="checkcatala" name="checkcatala" <?php //if (isset($row['checkcatala']) && $row['checkcatala'] == '1') {
-													//echo " checked";
-											//	} ?>>
-
-                            <img src="./imagenes/bandera_gallega.png" class="img-thumbnail" width="40" id="fotogallega">                
-                            <label for="fotogallega" class="col-sm-1 col-form-label col-form-label-sm">GALLEGO</label>
-                            <input class="form-check-input col-sm-1 col-form-label col-form-label-sm" type="checkbox" value="1" id="checkgallego" name="checkgallego" <?php //if (isset($row['checkgallego']) && $row['checkgallego'] == '1') {
-													//echo " checked";
-											//	} ?>>
-
-                            <img src="./imagenes/bandera_eusquera.png" class="img-thumbnail" width="40" id="fotoeuskera">                
-                            <label for="fotoeuskera" class="col-sm-1 col-form-label col-form-label-sm">EUSKERA</label>
-                            <input class="form-check-input col-sm-1 col-form-label col-form-label-sm" type="checkbox" value="1" id="checkeusquera" name="checkeusquera" <?php //if (isset($row['checkeusquera']) && $row['checkeusquera'] == '1') {
-													//echo " checked";
-								//  } ?>>
-
-                            <img src="./imagenes/bandera_francesa.png" class="img-thumbnail" width="40" id="fotofrancia">                
-                            <label for="fotofrancia" class="col-sm-1 col-form-label col-form-label-sm">FRANÇAIS</label>
-                            <input class="form-check-input col-sm-1 col-form-label col-form-label-sm" type="checkbox" value="1" id="checkfrances" name="checkfrances" <?php //if (isset($row['checkfrances']) && $row['checkfrances'] == '1') {
-													//echo " checked";
-												//} ?>>
-
-                            <img src="./imagenes/bandera_inglesa.png" class="img-thumbnail" width="40" id="fotoinglesa">                
-                            <label for="fotoinglesa" class="col-sm-1 col-form-label col-form-label-sm">ENGLISH</label>
-                            <input class="form-check-input col-sm-1 col-form-label col-form-label-sm" type="checkbox" value="1" id="checkingles" name="checkingles" <?php //if (isset($row['checkingles']) && $row['checkingles'] == '1') {
-												//	echo " checked";
-								//				} ?>>
-
-                        </div>
-                    </div>
-                </div>
--->
-<!--
-                <div class="tab-pane" id="datos4" role="tabpanel" aria-labelledby="datos3-tab">
-						<div class="row">
-                            <div class="col-sm-2">
-                                <button type="submit" class="btn btn-warning" data-trad="Guardar Datos">Guardar Datos</button>
-                            </div>
-                        </div>
-                    <br>
-                    <h5 data-trad="MEDIOS DE PAGO">MEDIOS DE PAGO</h5>
-                    <div class="form-group">
-                            <div class="col-sm-2">
-                                <label for="checktarj" class="col-form-label col-form-label-sm" data-trad="Trajeta Crédito o Débito">Trajeta Crédito o Débito</label>
-                                <input class="form-check-input col-form-label col-form-label-sm" type="checkbox" value="1" id="checktarj" name="checktarj"
-   								   	<?php
-										/*if (isset($row['checktarj']) && $row['checktarj'] == "1"){
-											echo " checked";
-										} else {
-											echo " ";
-										} */
-									?>>
-                            </div>
-                            <div class="col-sm-2">
-                                <select class="form-control form-control-sm" id="nombretarjetasel" name="nombretarjetasel" >
-                                    <option selected value="<?php //echo $row['nombretarjetasel']?>"><?php // echo $row['nombretarjetasel']?></option>
-                                    <option value="VISA">VISA</option>
-                                    <option value="MASTERCARD">MASTERCARD</option>
-                                    <option value="AMERICAN EXPRESS">AMERICAN EXPRESS</option>
-                                </select> 	
-                            </div>
-                            <br>
-                            <div class="row mb-3">
-                                <label for="nrotarjeta" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Número">Número</label>
-                                <div class="col-sm-3">
-                                    <input class="form-control form-control-sm" id="nrotarjeta" name="nrotarjeta" value="<?php //echo $row['nrotarjeta']?>"> 
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <label for="nombretarjeta" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Nombre como en tarjeta">Nombre como en tarjeta</label>
-                                <div class="col-sm-3">
-                                    <input class="form-control form-control-sm" id="nombretarjeta" name="nommbretarjeta" value="<?php //echo $row['nommbretarjeta']?>">
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <label for="vtotarjeta" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Vencimiento">Vencimiento</label>
-                                <div class="col-sm-3">
-                                    <input class="form-control form-control-sm" id="vtotarjeta" name="vtotarjeta" value="<?php //echo $row['vtotarjeta']?>">
-                            	</div>
-							</div>
-                            <div class="row mb-3">
-                               <label for="codsegtarjeta" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Código de seguridad">Código de seguridad</label>
-                                <div class="col-sm-3">
-                                    <input type="password" class="form-control form-control-sm" id="codsegtarjeta" name="codsegtarjeta" value="<?php// echo $row['codsegtarjeta']?>">
-                                </div>
-                            </div>
-                            <h5 data-trad="DATOS BANCARIOS">DATOS BANCARIOS</h5>
-                            <div class="row mb-3">
-                                <label for="transfbancaria" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Pago por Transf Bancaria">Pago por Transf Bancaria</label>
-                                <div class="col-sm-3">
-                                    <input class="form-control form-control-sm" id="transfbancaria" name="transfbancaria" value="<?php // echo $row['transfbancaria']?>">
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <label for="iban" class="col-sm-2 col-form-label col-form-label-sm" data-trad="IBAN Cuenta Bancaria">IBAN Cuenta Bancaria</label>
-                                <div class="col-sm-3">
-                                    <input class="form-control form-control-sm" id="iban" name="iban" value="<?php //echo $row['iban']?>">
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <label for="factacum" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Facturación Acumulada">Facturación Acumulada</label>
-                                <div class="col-sm-3">
-                                    <input type="number" class="form-control form-control-sm" id="factacum" name="factacum" value="<?php // echo $row['factacum']?>">
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <label for="factacum" class="col-sm-2 col-form-label col-form-label-sm" data-trad="Saldo monedero">Saldo monedero</label>
-                                <div class="col-sm-3">
-                                    <input type="number" class="form-control form-control-sm" id="avisosdisponibles" name="avisosdisponibles" value="<?php // echo $row['avisosdisponibles']?>" readonly>
-                                </div>
-                            </div>
-                        </div>
-                        <br>
-          		</div>
--->
             </div>    
         </form>
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js" integrity="sha384-JEW9xMcG8R+pH31jmWH6WWP0WintQrMb4s7ZOdauHnUtxwoG2vI5DkLtS3qm9Ekf" crossorigin="anonymous"></script>
  
     <script>

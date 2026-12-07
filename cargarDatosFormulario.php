@@ -8,6 +8,7 @@ $auth_basic = base64_encode("sms@plusdata.info:WgKKcEGdwDwVq91L6cZjvJdAyGh86hpR"
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 use PHPMailer\PHPMailer\SMTP;
+use Random\Randomizer;
 
 require_once __DIR__ . '/vendor/phpmailer/phpmailer/src/PHPMailer.php';
 require_once __DIR__ . '/vendor/phpmailer/phpmailer/src/SMTP.php';
@@ -97,22 +98,31 @@ public static function guardarCodigo2FA($codigo,$para,$con){
     $resulMovimiento = mysqli_query($con, $movimiento);
     return $resulMovimiento;
 }
-    
+
+public static function raizSitioWeb(){
+    return $_SERVER['DOCUMENT_ROOT'] . "/";
+}
 public static function ejecutar2FA($para,$ingreso,$con){
+/*
     $entorno=gethostname();
     if ($entorno === "DESKTOP-6LCGB06"){
         // Entorno local
-        $file_path = "localhost/HMIPrueba";
+        $file_path = "localhost/";
     } else {
         // Entorno de producciÃ³n
         $file_path = "https://plusdata.info";
     }
+*/
+    $file_path=Funciones::raizSitioWeb();
+
     //código aleatorio
     $codigo = rand(100000,999999);
     
     Funciones::guardarCodigo2FA($codigo,$para,$con);
     
     // mensaje
+    $cuerpoMail = "";
+
     if ($ingreso === "IN"){
         $cuerpoMail = "
             <div style='margin: 0; font-family: helbetica,arial,sans-serif,serif; font-size: 20px; color:#003781'>
@@ -122,9 +132,21 @@ public static function ejecutar2FA($para,$ingreso,$con){
                 <p>El código para ingresar a tu cuenta es: <strong>$codigo</strong></p>
             </div>
         ";
+        $subject = "Segundo Factor de Control";
     }
 
-    $subject = "Segundo Factor de Control";
+    if ($ingreso === "CP"){
+        $cuerpoMail = "
+            <div style='margin: 0; font-family: helbetica,arial,sans-serif,serif; font-size: 20px; color:#003781'>
+                <br>
+                <p style='margin: 0; line-height: 1.2; font-size: 25px;'><strong>Cambio de contraseña</strong></p>
+                <p style='margin: 0; font-size: 12px; line-height: 1.2;'>(Lo realizamos para ayudar a proteger tus datos)</span></p>
+                <p>El código para ingresar a tu cuenta es: <strong>$codigo</strong></p>
+            </div>
+        ";
+        $subject = "Recupero de contraseña";
+    }
+
     $archivo="";
     Funciones::enviarMailVerif($para,$cuerpoMail,$subject,$archivo);
     return true;
@@ -163,18 +185,21 @@ public static function cartelAnuncio($anunciante,$anuncio,$con){
         $pdf->CentrarTexto('www.plusdata.info', 'Times', 95, 170);    
 
         $file_name = "Letrero_".$anuncianteCorriente."_".$anuncio."_".date('d-m-Y').".pdf";
+/*
         if (gethostname() == "DESKTOP-6LCGB06"){
             // Entorno local
             $file_path = $_SERVER['DOCUMENT_ROOT'] . "/HMIPrueba/informes/letreros/" . $file_name;
         } else {
             // Entorno de producción
-            $file_path = "informes/letreros/" . $file_name;
+            $file_path = funciones::raizSitioWeb()."informes/letreros/".$file_name;
             error_log("Letrero generado: ".$file_path);
         }
+*/
+        $file_path = funciones::raizSitioWeb()."informes/letreros/".$file_name;
         $letrero = "Letrero_".$anuncianteCorriente."_".$anuncio."_".date('d-m-Y').".pdf";
         $pdf->Output($file_path, 'F');
         $to=Funciones::obtenerEmailAnunciante($anunciante, $con);
-        $envioLetrero = Funciones::enviarMailLetrero($to, $letrero);
+        Funciones::enviarMailLetrero($to, $letrero);
 }
     
 public static function verActivada($email, $con){
@@ -183,6 +208,17 @@ public static function verActivada($email, $con){
     if ($resulSelect){
         $row = mysqli_fetch_array($resulSelect);
         return $row['activada'];
+    } else {
+        return false;
+    }
+}
+
+public static function estadoAnunciante($anunciante, $con){
+    $select = "SELECT estado FROM anunciantes WHERE idanunciante = '$anunciante'";
+    $resulSelect = mysqli_query($con, $select);
+    if ($resulSelect){
+        $row = mysqli_fetch_array($resulSelect);
+        return $row['estado'];
     } else {
         return false;
     }
@@ -218,7 +254,6 @@ public static function obtenerLocalizacion(){
 }
 */
 public static function obtenerLocalizacion() {
-
     // 1. Obtener IP real del usuario
     $ipKeys = [
         'HTTP_CLIENT_IP',
@@ -229,6 +264,7 @@ public static function obtenerLocalizacion() {
     ];
 
     $ip = '0.0.0.0';
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
 
     foreach ($ipKeys as $key) {
         if (!empty($_SERVER[$key])) {
@@ -240,9 +276,16 @@ public static function obtenerLocalizacion() {
     }
 
     // 2. Consultar API gratuita ipwho.is
-    $json = @file_get_contents("https://ipwho.is/" . $ip);
+//    $json = @file_get_contents("https://ipwho.is/".$ip);
+    $json = @file_get_contents("https://ipwho.is/".$ip);
+    echo "<br>IP: ".$ip."<br>";
+    var_dump($json);
+    echo '<pre>';
+    print_r(error_get_last());
+    echo '</pre>';
+
     if ($json === false) {
-        return "Desconocido";
+        return "Desconocidicidicimo";
     }
 
     $data = json_decode($json);
@@ -254,6 +297,7 @@ public static function obtenerLocalizacion() {
 
     // 4. Devolver país
     return $data->country;
+
 }
 
 public static function borrarBanner($pais,$anunciante,$orden,$con){
@@ -415,10 +459,14 @@ public static function controlarTelMovil($telmovil, $con){
 	}
 	
 public static function controlarEmailLaboral($emaillaboral, $con){
-    $auxiliar="<script>alert('El mail es: '$emaillaboral);</script>";
+//    $auxiliar="<script>alert('El mail es: '$emaillaboral);</script>";
+    error_log("Email: ".$emaillaboral,0);
 
-    $sql="select emaillaboral from fichas where emaillaboral = $emaillaboral";
+    $sql="select emaillaboral from fichas where emaillaboral = '$emaillaboral'";
 	$ficha = mysqli_query($con,$sql);
+
+    if ($ficha === false) {
+        return 0;}
 
 	if ($ficha->num_rows == 1) {
         return 1;
@@ -639,14 +687,14 @@ public static function enviarMail($para, $mensaje, $subject, $file_path = "")
             $mail->isSMTP();
             $mail->Host = 'bold-feistel.194-164-173-87.plesk.page';
             $mail->SMTPAuth = true;
-            $mail->Username = 'admin@plusdata.info';
-            $mail->Password = 'e&49ar9V0';
+            $mail->Username = 'plusdata@plusdata.info';
+            $mail->Password = 'w*1j8J5v4';
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
             $mail->Port = 587;
 
             // IDENTIDAD EXACTA
-            $mail->setFrom('admin@plusdata.info', 'Plusdata');
-            $mail->Sender = 'admin@plusdata.info';
+            $mail->setFrom('plusdata@plusdata.info', 'Plusdata');
+            $mail->Sender = 'plusdata@plusdata.info';
 
             // HTML LIMPIO
             $mail->isHTML(true);
@@ -659,7 +707,7 @@ public static function enviarMail($para, $mensaje, $subject, $file_path = "")
         if (gethostname() === "DESKTOP-6LCGB06") {
             $mail->setFrom('mtroncellito@gmail.com', 'Marchello');
         } else {
-            $mail->setFrom('admin@plusdata.info', 'Plusdata');
+            $mail->setFrom('plusdata@plusdata.info', 'Plusdata');
         }
 
         /* ============================================================
@@ -749,15 +797,15 @@ public static function enviarMailVerif($para, $mensaje, $subject, $file_path = "
             $mail->isSMTP();
             $mail->Host = 'bold-feistel.194-164-173-87.plesk.page';
             $mail->SMTPAuth = true;
-            $mail->Username = 'admin@plusdata.info';
-            $mail->Password = 'e&49ar9V0';
+            $mail->Username = 'plusdata@plusdata.info';
+            $mail->Password = 'w*1j8J5v4';
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
             $mail->Port = 587;
 
             // IDENTIDAD EXACTA
-            $mail->setFrom('admin@plusdata.info', 'Plusdata');
-            $mail->Sender = 'admin@plusdata.info';
-            $mail->ReturnPath = 'admin@plusdata.info';
+            $mail->setFrom('plusdata@plusdata.info', 'Plusdata');
+            $mail->Sender = 'plusdata@plusdata.info';
+            $mail->ReturnPath = 'plusdata@plusdata.info';
 
             // HTML LIMPIO
             $mail->isHTML(true);
@@ -830,6 +878,7 @@ public static function enviarMailVerif($para, $mensaje, $subject, $file_path = "
 
         //$file_path = "http://localhost/HMIPrueba/informes/letreros/"; // Ruta al archivo PDF
         //$file_name = "Letrero_8_258_20-07-2025.pdf"; // Nombre del archivo adjunto
+/*
         if (gethostname() == "DESKTOP-6LCGB06"){
             // Entorno local
             $file_path = $_SERVER['DOCUMENT_ROOT'] . "/HMIPrueba/informes/letreros/" . $file_name;
@@ -837,6 +886,8 @@ public static function enviarMailVerif($para, $mensaje, $subject, $file_path = "
             // Entorno de producciÃ³n
             $file_path = "informes/letreros/" . $file_name;
         }
+*/
+        $file_path = funciones::raizSitioWeb()."informes/letreros/".$file_name;
         // Leer el contenido del archivo PDF
 /*
         $file_content = file_get_contents($file_path);
@@ -890,6 +941,7 @@ public static function enviarMailVerif($para, $mensaje, $subject, $file_path = "
             $mail->Subject = '¡Envio de prueba con plantilla!';
 
             // Adjuntar archivo
+/*
             if (gethostname() == "DESKTOP-6LCGB06"){
                 // Entorno local
                 $file_path = $_SERVER['DOCUMENT_ROOT'] . "/HMIPrueba/informes/letreros/" . $file;
@@ -897,7 +949,8 @@ public static function enviarMailVerif($para, $mensaje, $subject, $file_path = "
                 // Entorno de producciÃ³n
                 $file_path = "informes/letreros/" . $file;
             }
-
+*/
+            $file_path = funciones::raizSitioWeb()."informes/letreros/".$file;
             $mail->addAttachment($file_path); // puede ser .jpg, .docx, etc.
 
             // Contenido HTML
@@ -940,6 +993,7 @@ public static function enviarMailVerif($para, $mensaje, $subject, $file_path = "
 
         //$file_path = "http://localhost/HMIPrueba/informes/letreros/"; // Ruta al archivo PDF
         //$file_name = "Letrero_8_258_20-07-2025.pdf"; // Nombre del archivo adjunto
+/*
         if (gethostname() == "DESKTOP-6LCGB06"){
             // Entorno local
             $file_path = $_SERVER['DOCUMENT_ROOT'] . "/HMIPrueba/informes/letreros/" . $file;
@@ -947,6 +1001,10 @@ public static function enviarMailVerif($para, $mensaje, $subject, $file_path = "
             // Entorno de producciÃ³n
             $file_path = "informes/letreros/" . $file;
         }
+*/
+
+        $file_path = funciones::raizSitioWeb()."informes/letreros/".$file;
+
         // Leer el contenido del archivo PDF
         $file_content = file_get_contents($file_path);
         $file_content_encoded = base64_encode($file_content);
@@ -1170,12 +1228,16 @@ public static function  armarDatosAnuncio($datos, $POST, $con){
             }
         }
 
-        if ($claveValor[1] === 'v'){
+        if (
+            isset($claveValor[0]) &&
+            isset($claveValor[1]) &&
+            isset($claveValor[2]) &&
+            $claveValor[1] === 'v'){
             if ($claveValor[0] <> 'valor_checkbox_09_32'){
                 if (strpos($claveValor[2],".") === false){
                     $claveValor[2] = number_format($claveValor[2],0);
                 } else {
-                    $claveValor[2] = number_format($claveValor[2],2,',');
+                    $claveValor[2] = number_format($claveValor[2],2,',','');
                 }
             }
         }
@@ -1198,36 +1260,38 @@ public static function  armarDatosAnuncio($datos, $POST, $con){
                         $datosMostrar.=$coma."<b><span data-trad=Consultar>"."Consultar</span></b>";
                     }
                     } else {
-                        if ($no_mostrar_precio === 1 && $claveValor[2] === "Publicar con precio oculto"){
+                        if ($no_mostrar_precio === 1 && isset($claveValor[2]) && $claveValor[2] === "Publicar con precio oculto"){
                         } else {
                             if ($claveValor[0] === "ubic_pais_id" || $claveValor[0] === "ubic_region_id" || $claveValor[0] ===   "ubic_provincia_id" || $claveValor[0] === "ubic_comarca_id" || $claveValor[0] === "ubic_municipio_id") {
                             } else {
 
-                                if ($claveValor[1] === 'v'){
+                                if (isset($claveValor[1]) && $claveValor[1] === 'v'){
 //                                    $coma=": ";
                                     $coma=" ";
                                 }
 
-                                if ($POST <> "" && $claveValor[1] <> 'v' && Funciones::buscarItemEnPOST($claveValor[0], $POST)){
+                                if ( $POST <> "" && isset($claveValor[1]) && $claveValor[1] <> 'v' && Funciones::buscarItemEnPOST($claveValor[0], $POST)){
                                     $secLab=$secLab+1;
                                     $label="lab_".$secLab;
                                     $texto=$claveValor[2];
                                     $datosMostrar .= $coma . "<span style='background-color: yellow;' data-trad='" . htmlspecialchars($texto) . "'>" . htmlspecialchars($texto) . "</span>";
                                     $coma=' - ';
                                 } else {
-                                    if ($claveValor[1] === 'v' && strpos($claveValor[2], ".") !== false){
+                                    if (isset($claveValor[1]) && $claveValor[1] === 'v' && strpos($claveValor[2], ".") !== false){
                                         $texto = str_replace(".",",",$claveValor[2]);
                                         $coma=": ";
 //                                        $texto = number_format($claveValor[2], 2, ',', '.');
                                         $datosMostrar .= $coma . "<span>" . $texto . "</span>";
                                     } else {
-                                        if ($claveValor[1] === 'v'){
+                                        if (isset($claveValor[1]) && $claveValor[1] === 'v'){
                                             $texto=$claveValor[2];
                                             $datosMostrar .= $coma . "<span>" . $texto . "</span>";
                                         } else {
-                                            $texto=$claveValor[2];
-                                            $datosMostrar .= $coma . "<span data-trad='" . htmlspecialchars($texto) . "'>" . htmlspecialchars($texto) . "</span>";
-                                            $coma=' - ';
+                                            if (isset($claveValor[2])){
+                                                $texto=$claveValor[2];
+                                                $datosMostrar .= $coma . "<span data-trad='" . htmlspecialchars($texto) . "'>" . htmlspecialchars($texto) . "</span>";
+                                                $coma=' - ';
+                                            }
                                     }
                                 }
                             }
@@ -1513,6 +1577,11 @@ public static function obtenerEstadoAviso($con, $nroanuncio){
     $resulSelect = mysqli_query($con, $select);
     $estado = mysqli_fetch_array($resulSelect);
     return $estado['estado'];
+}
+public static function borraLogicaAviso($con, $nroanuncio){
+    $update ="update datosbusquedasformulario set estado = 0 WHERE nroanuncio = '" . $nroanuncio . "'";
+    $resulUpdate = mysqli_query($con, $update);
+    return $resulUpdate;
 }
     
 public static function validarInmobiliaria($con, $anunciante){
@@ -1955,7 +2024,9 @@ public static function obtenerImgBanner($pais,$anunciante,$orden,$con){
         $salida[0] = 0;
         $salida[1] = $urlimagen;
     }
-    return $salida;
+        error_log("BANNER: ".$urlimagen,0);
+
+        return $salida;
  }
 
 public static function obtenerImgAnuncio($pais,$anuncio,$orden,$con){

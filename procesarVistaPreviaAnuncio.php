@@ -198,7 +198,7 @@ function  armarDatosAnuncio($datos, $POST){
                 if (strpos($claveValor[2],".") === false){
                     $claveValor[2] = number_format($claveValor[2],0);
                 } else {
-                    $claveValor[2] = number_format($claveValor[2],2,',');
+                    $claveValor[2] = number_format($claveValor[2],2,',','.');
                 }
                 }
             }
