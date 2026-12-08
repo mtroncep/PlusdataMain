@@ -77,7 +77,7 @@
                     $_SESSION['conectado']="C";
 
                     $inserOnlien=Funciones::ingresoAnunciantesOnline($_SESSION['anunciante'], $con);
-                    
+
                     if (Funciones::obtenerValorParametro($con, 'MENU_NEW')){
                         $_SESSION['menuiniciohome'] = "indexNew.php";
                     } else {

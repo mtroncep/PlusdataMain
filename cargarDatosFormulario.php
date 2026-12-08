@@ -1578,10 +1578,9 @@ public static function obtenerAnunciantesOnline($con){
     return $row['cantidad'];
 }
 public static function ingresoAnunciantesOnline($anunciante, $con){
-    $ingreso = "INSERT INTO anunciantes_online (id_anunciante, ultima_actividad) VALUES (".$anunciante.", NOW()) ON DUPLICATE KEY UPDATE
+    $ingreso = "INSERT INTO anunciantes_online (id_anunciante, ultima_actividad) VALUES ('".$anunciante."', NOW()) ON DUPLICATE KEY UPDATE 
     ultima_actividad = NOW()";
     $resulSelect = mysqli_query($con, $ingreso);
-    $row = mysqli_fetch_array($resulSelect);
     return  $resulSelect;
 }
     
