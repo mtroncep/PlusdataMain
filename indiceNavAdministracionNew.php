@@ -1,7 +1,7 @@
 <?php
     session_start();
     require_once("conexion.php");
-    require_once("cargardatosformulario.php");
+    require_once("cargarDatosFormulario.php");
 
     if (!isset( $_SESSION['anunciante'] )){
         header("Location: " . "accesoDenegado.html"); 
