@@ -15,3 +15,9 @@ fotosPublicaciones/
 messaging-67753-a6c4365e67b6.json
 
 banners/
+
+config/local.php
+config/testing.php
+config/produccion.php
+
+
